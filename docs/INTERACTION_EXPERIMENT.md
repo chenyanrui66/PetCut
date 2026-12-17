@@ -2,13 +2,16 @@
 
 主问题是在每个目标最多一次人工操作的预算下，模拟用户选择修正方式能否改善抠图，以及给同一个修正点附带上轮 logits 是否更好。模型及定位器权重冻结，不运行训练，不访问测试集。接口见 [交互编辑](INTERACTION.md)，本轮结果见 [验证报告](../runs/interactive_step1/REPORT.md)。
 
-## 复现
+## 复核已有结果
+
+只核对历史记录时可跳过模型推理。仓库中的统计表不含逐目标 NPZ，需另取共同验证包和 B 交互包，按 [交接清单](ANALYSIS.md) 在副本上复核。当前代码的候选选择配置与历史实验可能不同，请将重跑结果标记为新实验。
+
+## 重新运行模型
 
 使用装好 requirements.txt 的环境（模拟用户另需 SciPy，已列入依赖），在 PetCut 根目录运行。输出目录必须是新目录。
 
 ```powershell
 python -m unittest discover -s tests
-python -m unittest test_auto
 python -u -m petcut.evaluation.eval_interactive --ox 8 --coco 4 --delete-tests 3 --oracle --out runs/check_step1
 python -u -m petcut.evaluation.eval_interactive --oracle --out runs/repeat_step1
 python -m petcut.evaluation.review_interactive runs/repeat_step1
