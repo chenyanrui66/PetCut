@@ -1,0 +1,3 @@
+# Preserve serialized model bytes even with Windows core.autocrlf enabled.
+*.pt binary
+/weights/locator.ts binary

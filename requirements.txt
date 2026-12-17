@@ -1,0 +1,4 @@
+-r requirements-runtime.txt
+pycocotools>=2.0.8,<3
+# Offline simulated-user evaluation only (not used by the workers).
+scipy>=1.10,<2

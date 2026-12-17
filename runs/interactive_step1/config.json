@@ -1,0 +1,29 @@
+{
+  "data": "E:\\\u9879\u76ee\u3001\u5b66\u4e60\\ML_\u4ea4\u4e92\u5f0f\u5ba0\u7269\u62a0\u56fe\\PetCut\\prepared",
+  "roots": {
+    "ox": "E:\\\u9879\u76ee\u3001\u5b66\u4e60\\ML_\u4ea4\u4e92\u5f0f\u5ba0\u7269\u62a0\u56fe\\PetCut\\data\\Oxford",
+    "coco": "E:\\\u9879\u76ee\u3001\u5b66\u4e60\\ML_\u4ea4\u4e92\u5f0f\u5ba0\u7269\u62a0\u56fe\\PetCut\\data\\MultiPet"
+  },
+  "split": "val",
+  "samples": 422,
+  "decoder": "E:\\\u9879\u76ee\u3001\u5b66\u4e60\\ML_\u4ea4\u4e92\u5f0f\u5ba0\u7269\u62a0\u56fe\\PetCut\\runs\\multi\\best.pt",
+  "oracle": true,
+  "policy": {
+    "min_pixels": 9,
+    "min_area_fraction": 0.005,
+    "merge_fraction": 0.75,
+    "fallback_iou": 0.1
+  },
+  "delete_tests": 20,
+  "torch": "2.15.0+cu132",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "hashes": {
+    "val.json": "3033d008d46f9acd3b9a848c58e37554c604e60f7aceae7df8c8b4b90ca93a91",
+    "best.pt": "6176a742e1103d29ce5da47dc3528a3e95241a00372ddb2f5f2b125dcb52825c",
+    "mobile_sam.pt": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+    "locator.ts": "abac31f8c22e6b5add089bf027bfc40009ea6f2bd95d2e042813b93cbea550d8"
+  }
+}

@@ -1,0 +1,64 @@
+name,iou,point,hit,kind,precision,recall,mask,fp,fn
+Abyssinian_101,0.0,"[183, 153]",boundary,Missed pixels dominate,0.0,0.0,cfda960e05ef4370b8f705d603a86858_0_mask.png,0,15392
+american_bulldog_153,0.0,,none,No candidate,0.0,0.0,,0,117712
+american_bulldog_122,0.0,"[268, 183]",boundary,Missed pixels dominate,0.0,0.0,903e121a979d4d6f94dfc0adce4e8085_0_mask.png,0,26940
+american_pit_bull_terrier_118,0.0,,none,No candidate,0.0,0.0,,0,15283
+beagle_123,0.0,"[249, 227]",boundary,Missed pixels dominate,0.0,0.0,fb2f4fa2134d49278d34e2431268607e_0_mask.png,0,5469
+Bombay_162,0.0,,none,No candidate,0.0,0.0,,0,34948
+British_Shorthair_110,0.0,,none,No candidate,0.0,0.0,,0,67150
+Egyptian_Mau_100,0.0,,none,No candidate,0.0,0.0,,0,10114
+german_shorthaired_162,0.0,,none,No candidate,0.0,0.0,,0,15552
+japanese_chin_174,0.0,"[186, 278]",background,Missed pixels dominate,0.0,0.0,f946be7ddd4249558554407e08101be6_0_mask.png,236,70039
+keeshond_180,0.0,,none,No candidate,0.0,0.0,,0,81922
+keeshond_137,0.0,,none,No candidate,0.0,0.0,,0,160188
+newfoundland_165,0.0,,none,No candidate,0.0,0.0,,0,41278
+newfoundland_146,0.0,,none,No candidate,0.0,0.0,,0,60419
+pug_158,0.0,,none,No candidate,0.0,0.0,,0,33210
+samoyed_145,0.0,,none,No candidate,0.0,0.0,,0,35373
+samoyed_106,0.0,,none,No candidate,0.0,0.0,,0,61720
+samoyed_159,0.0,,none,No candidate,0.0,0.0,,0,22518
+Sphynx_139,0.0,,none,No candidate,0.0,0.0,,0,49080
+staffordshire_bull_terrier_113,0.0,,none,No candidate,0.0,0.0,,0,114172
+miniature_pinscher_155,7.632422530911312e-05,"[127, 82]",boundary,Missed pixels dominate,0.16666666666666666,7.635336336565625e-05,8a9a1ad056d349e6997f8e0382b12944_0_mask.png,5,13096
+miniature_pinscher_179,0.002154762659230623,"[147, 121]",boundary,Missed pixels dominate,1.0,0.002154762659230623,66754e12e89e43939eae5e8a997b5e89_0_mask.png,0,15745
+american_pit_bull_terrier_136,0.007132759285438889,"[142, 166]",boundary,Missed pixels dominate,1.0,0.007132759285438889,18e936ed45024384a67017e3e24ba66f_0_mask.png,0,15451
+Bombay_191,0.007532339937776323,"[103, 152]",foreground,Missed pixels dominate,1.0,0.007532339937776323,0b77c33adafe464cb6c50df9bcef2903_0_mask.png,0,18183
+saint_bernard_112,0.00810239359555821,"[168, 211]",foreground,Missed pixels dominate,1.0,0.00810239359555821,77fc82758837435b9279ddb11652704b_0_mask.png,0,61455
+american_pit_bull_terrier_170,0.012008281573498964,"[174, 142]",boundary,Missed pixels dominate,1.0,0.012008281573498964,085840f01959474d8860bff26e9cdbc4_0_mask.png,0,19088
+Persian_102,0.01346375721093554,"[187, 223]",foreground,Missed pixels dominate,1.0,0.01346375721093554,fc7e7d9e843c4144b11d5f1cc7d40515_0_mask.png,0,98333
+american_pit_bull_terrier_181,0.01584496312998964,"[120, 219]",foreground,Missed pixels dominate,1.0,0.01584496312998964,c574cbc7f5914ccab8c82ea6bb657633_0_mask.png,0,32298
+samoyed_15,0.015969324792854206,"[191, 260]",foreground,Missed pixels dominate,1.0,0.015969324792854206,bf52e348c5604204916e363efb7cca06_0_mask.png,0,66981
+pomeranian_173,0.016019513481442416,"[118, 117]",foreground,Missed pixels dominate,1.0,0.016019513481442416,54f1da401f374a9586e4ba532b92ff08_0_mask.png,0,14926
+chihuahua_121,0.020206471106634774,"[121, 86]",foreground,Missed pixels dominate,1.0,0.020206471106634774,da742e34df784085b57336ce83f1e019_0_mask.png,0,15565
+scottish_terrier_127,0.02117365269461078,"[165, 307]",foreground,Missed pixels dominate,1.0,0.02117365269461078,00a0973186ab431bb07baff680e8de5b_0_mask.png,0,81732
+newfoundland_102,0.024233601644117142,"[254, 239]",foreground,Missed pixels dominate,1.0,0.024233601644117142,eff07917acc9462eafbc14427eeec805_0_mask.png,0,45580
+pomeranian_178,0.025078528726314723,"[105, 121]",foreground,Missed pixels dominate,1.0,0.025078528726314723,db084cff1f63499191196768b1760a35_0_mask.png,0,19243
+Russian_Blue_149,0.03172178383674502,"[288, 204]",foreground,Missed pixels dominate,1.0,0.03172178383674502,8a4d6e89d0b8443289f11212efbc1b16_0_mask.png,0,91908
+saint_bernard_16,0.03449789876434799,"[180, 264]",foreground,Missed pixels dominate,1.0,0.03449789876434799,d72e5bf7324d4896927ae4d38abef53f_0_mask.png,0,15393
+pomeranian_110,0.03535843058194084,"[344, 218]",foreground,Missed pixels dominate,1.0,0.03535843058194084,ef764c547b8e49678ef4e536429ce63b_0_mask.png,0,24881
+american_bulldog_124,0.06939051156508526,"[186, 270]",foreground,Missed pixels dominate,1.0,0.06939051156508526,6141d1be882c4693ab6cab9cf69a9f4b_0_mask.png,0,27560
+shiba_inu_175,0.07054397698110274,"[114, 198]",foreground,Missed pixels dominate,1.0,0.07054397698110274,3246558fbc6e4c1593d6e0640798c6ce_0_mask.png,0,95615
+saint_bernard_107,0.07844712182061579,"[170, 112]",foreground,Missed pixels dominate,1.0,0.07844712182061579,1685adba7e5f4bd78b4f886dc69e002a_0_mask.png,0,30978
+boxer_182,0.10216128725126154,"[184, 232]",foreground,Missed pixels dominate,1.0,0.10216128725126154,2a30c3196e3f4b8387e80bbe4e6ad2a8_0_mask.png,0,9430
+basset_hound_163,0.10631009863398126,"[258, 164]",foreground,Missed pixels dominate,1.0,0.10631009863398126,e14654695c25403a987566406641421d_0_mask.png,0,21655
+staffordshire_bull_terrier_165,0.11697215937947274,"[299, 286]",foreground,Missed pixels dominate,1.0,0.11697215937947274,d415de95affc416d831049e77af0437e_0_mask.png,0,38251
+havanese_121,0.15119322555812162,"[256, 122]",foreground,Missed pixels dominate,1.0,0.15119322555812162,90b3e2cbf5404a02865d6b063eed3f44_0_mask.png,0,22052
+saint_bernard_171,0.16280107733743748,"[153, 126]",foreground,Missed pixels dominate,1.0,0.16280107733743748,44419bbf5c264ebd8bdf0e64866a5658_0_mask.png,0,54397
+boxer_162,0.18779218019549512,"[193, 186]",foreground,Missed pixels dominate,0.9994345490528697,0.1878121347359473,e713ff65cebf481daad3b7833dfac166_0_mask.png,2,15287
+havanese_122,0.2546655153146747,"[325, 174]",foreground,Missed pixels dominate,0.9990435198469632,0.2547276219121846,e36ff081f5fd46dc9bb3637b18134c91_0_mask.png,24,73343
+miniature_pinscher_11,0.27658627500069544,"[375, 182]",foreground,Missed pixels dominate,1.0,0.27658627500069544,fecaa2f9f08248599f9ccacd242c2b22_0_mask.png,0,52012
+Egyptian_Mau_133,0.2887537993920973,"[199, 139]",foreground,Missed pixels dominate,1.0,0.2887537993920973,5e6f81681e2a489d85cfe75f0529055c_0_mask.png,0,13338
+Bengal_142,0.33799503891882643,"[230, 118]",foreground,Missed pixels dominate,1.0,0.33799503891882643,205a6d68aa024f97b695a3d94460965a_0_mask.png,0,15479
+basset_hound_170,0.34056442041408413,"[329, 134]",foreground,Missed pixels dominate,1.0,0.34056442041408413,159fc4dace7d49798f029465375d0be4_0_mask.png,0,50005
+Sphynx_188,0.36333198774725145,"[258, 262]",foreground,Missed pixels dominate,1.0,0.36333198774725145,b4e58c3732fd4c1aa0625e19c4e59eec_0_mask.png,0,26812
+chihuahua_167,0.4011843079200592,"[81, 170]",foreground,Missed pixels dominate,1.0,0.4011843079200592,3b3a2ce7d3f14ab98d80143f1c8f1929_0_mask.png,0,16180
+miniature_pinscher_169,0.40119555935098206,"[131, 127]",foreground,Missed pixels dominate,1.0,0.40119555935098206,00ed306939274873bff4b1019a337e3a_0_mask.png,0,3506
+staffordshire_bull_terrier_171,0.403816112474894,"[288, 299]",foreground,Missed pixels dominate,1.0,0.403816112474894,fe53d49bc9884bc78d43a1af68faff0d_0_mask.png,0,21372
+basset_hound_151,0.4094954226101767,"[144, 143]",foreground,Missed pixels dominate,1.0,0.4094954226101767,a6d0b4a7282f4f03aab1250c2a4083c8_0_mask.png,0,41604
+havanese_139,0.42878720071604387,"[303, 245]",foreground,Missed pixels dominate,0.9835245207483255,0.4318893822263292,e76bae1f805c4c71a8e969b3ddcb6a47_0_mask.png,642,50413
+pug_147,0.4399937227823767,"[149, 110]",foreground,Missed pixels dominate,1.0,0.4399937227823767,b6dd253327474b968fb68554e6e0b635_0_mask.png,0,14274
+Bengal_174,0.44667720328140287,"[125, 145]",foreground,Extra pixels dominate,0.5428519162169578,0.7160091687778984,53e23575f80743af96dc148e9727fa64_0_mask.png,4998,2354
+boxer_16,0.4483048276827589,"[175, 206]",foreground,Missed pixels dominate,1.0,0.4483048276827589,860e359c5a2446309174b898174760e3_0_mask.png,0,23644
+miniature_pinscher_133,0.4581918217633474,"[151, 137]",foreground,Missed pixels dominate,1.0,0.4581918217633474,e8668644f549414c926e14e4be9bf53b_0_mask.png,0,15953
+pug_102,0.4761580547112462,"[208, 272]",foreground,Missed pixels dominate,1.0,0.4761580547112462,b46b220c82d446ac8efd089e2fc2ed0a_0_mask.png,0,64629
+staffordshire_bull_terrier_121,0.49920814326515695,"[360, 153]",foreground,Missed pixels dominate,1.0,0.49920814326515695,6a6a6fc1bb344cc190966078d47f0dfc_0_mask.png,0,36997

@@ -1,0 +1,11 @@
+{
+  "device": "cuda",
+  "count": 367,
+  "skipped": [
+    "miniature_pinscher_14"
+  ],
+  "returned": 351,
+  "mean_iou": 0.8965315705198017,
+  "mean_dice": 0.9213271310710364,
+  "iou_ge_90": 288
+}

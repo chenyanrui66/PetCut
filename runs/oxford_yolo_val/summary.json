@@ -1,0 +1,11 @@
+{
+  "split": "val",
+  "dataset": "Oxford",
+  "count": 367,
+  "policy": "yolo",
+  "sam_weight": 0.6,
+  "decoder": "E:\\\u9879\u76ee\u3001\u5b66\u4e60\\ML_\u4ea4\u4e92\u5f0f\u5ba0\u7269\u62a0\u56fe\\PetCut\\runs\\multi\\best.pt",
+  "miou": 0.9132722136248315,
+  "dice": 0.9317037320968599,
+  "high": 308
+}
