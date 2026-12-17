@@ -1,33 +1,73 @@
-# PetCut　自动选点整合版
+# PetCut · 猫狗自动抠图与交互式分割
 
-已包含两个运行权重和完整后端。weights/locator.ts 是 YOLO26n-seg 导出的 TorchScript，weights/mobile_sam.pt 是 MobileSAM 原始预训练权重。模型可离线运行。应用界面由前端另行开发。自动定位可能漏检或合并，手动模式仍然可用。
+PetCut 是一个可离线运行的 Python 抠图后端。输入一张照片，可以自动找出多只猫狗，也可以直接点击指定目标。每只宠物都能单独编辑，最终导出原图尺寸的掩膜和透明背景 PNG。仓库提供命令行入口、桌面端通信协议和客户端示例，图形界面需另行接入。
 
-多轮编辑见 [交互接口](docs/INTERACTION.md) 和 [实验方案](docs/INTERACTION_EXPERIMENT.md)。两个常驻进程均支持新增实例、多正负点、历史掩膜反馈、画笔、撤销与重做。旧版 click 保持独立单击行为。
+## 从一张照片到透明 PNG
 
-## 实验分析与组员交接
+假设照片里有一只猫和一只狗，你只想抠出猫。按第 1 节安装好运行环境后，按需要选择一个入口。两个 Worker 都能作为常驻进程，通过标准输入和输出逐行收发 JSON。
 
-每人交付可编辑的 Word 图文报告（REPORT.docx）、同版 Markdown 和一页摘要（SUMMARY.md），分别放在 `analysis/model/` 和 `analysis/interaction/`。组员先看 [任务单](docs/ANALYSIS.md)。使用 AI 协助时，再让它读取 [AI 分析指南](docs/ANALYSIS_AI.md)，其中列出了数据路径、统计口径、校验值和复核命令。A 负责训练、微调及候选选择，B 负责交互收益和退化分析。仅统计表格可直接用仓库中的 runs。查看原图或复算指标时，另取共同验证包和对应的预测包，解压到项目根目录。负责人本地的交接包放在 `dist/analysis/`，该目录不随 Git 同步。
+| 入口 | 打开照片时发生什么 | 接下来怎么操作 |
+|---|---|---|
+| [worker.py](worker.py) · 手动 | `Session.load()` 校正照片方向、生成预览并缓存图像特征 | 点击猫，或新建实例后用多个点标出要保留和排除的区域 |
+| [auto_worker.py](auto_worker.py) · 自动 | `AutoSession` 继承 `Session`，在加载后调用 YOLO 定位猫狗，再为每个目标生成初始掩膜 | 从检测结果中选猫。如果漏检，可以手动新增实例 |
 
-Git 保留基础模型、两版最佳解码器、训练日志和主要报告。原始图片、prepared、历史源码快照、恢复训练所需的 last.pt、逐图预测掩膜和大部分中间结果仅在本地。新克隆的仓库可直接按第 1 节安装并推理，完整训练须按第 2 节准备数据。续训需要另外取得对应断点。共同验证包仅适用于验证和离线分析。
+自动入口会直接导入手动入口的代码，只需启动一个进程。两者都支持画笔、撤销和重做。旧版 `click` 每次独立分割，连续修正同一只宠物请使用[多轮编辑接口](docs/INTERACTION.md)。
 
-**数据划分**　runs/oxford_base 与 oxford_finetuned 是 367 张验证图的历史实验。paired_small 使用 74 张官方测试图，paired_5 为未完成的历史实验。目前 eval_oxford 脚本使用官方测试集。请分开报告各组结果，最终评估前冻结配置并说明历史测试集使用情况。
+### 模型如何协作
 
-## 目录与启动方式
+```text
+原图 ──→ TinyViT 图像编码器 ──→ 图像特征（同一张图复用） ──┐
+                                                          ├→ 掩膜解码器 → 候选掩膜与质量分数
+提示点和可选的上轮掩膜 ──→ 提示编码器 ──→ 提示特征 ──────────┘
+```
 
-从项目根目录（包含 `README.md` 和 `worker.py`）执行本文命令。桌面端仍可直接启动 `worker.py` 和 `auto_worker.py`。训练和评估脚本改为模块启动，例如原来的 `python train.py` 对应 `python -m petcut.training.train`，后面的参数保持不变。
+1. **确定目标。** 手动模式由用户给点。自动模式由 YOLO26n-seg 给出每只猫狗的粗掩膜，定位器从目标内部选取一个前景点。首次分割时，MobileSAM 的提示编码器只接收这个点，YOLO 粗掩膜留给后续评分。
+2. **生成并选择掩膜。** 图像编码器提取整张图的视觉特征，提示编码器表示点的位置和前景、背景标签，解码器结合两者预测目标轮廓。使用 V2 权重时，每个目标有三个候选。自动模式用 30% 的 SAM 质量分数和 70% 的候选与 YOLO 粗掩膜的重合度（IoU）选出一个，再检查它是否覆盖提示点。
+3. **修正同一目标。** 如果漏掉猫尾巴，在尾巴上加正点。如果选中了旁边的狗，在狗身上加负点。模型会联合处理同一实例的多个点，并可接收上轮 SAM 的低分辨率预测值（logits）。多候选时优先满足用户点，其次满足自动点，最后比较 SAM 质量分数。
 
-|位置|用途|
+**微调时**，图像编码器和提示编码器仍参与计算，参数保持冻结。训练集中每个实例的标注用于调整掩膜解码器，让它学习宠物轮廓并估计候选质量。具体训练分支、特征尺寸和损失函数见第 3 节。
+
+## 仓库结构与文件职责
+
+从包含 `README.md` 的项目根目录运行命令。两个 Worker 直接按脚本启动，训练和评估使用模块名，例如 `python -m petcut.training.train`。
+
+### 推理与编辑
+
+| 文件 | 主要职责 |
 |---|---|
-|[petcut/](petcut/)|模型、自动定位、候选选择、交互编辑、边缘精修。[paths.py](petcut/paths.py) 统一定位项目根目录和模型权重|
-|[petcut/training/](petcut/training/)|Oxford 下载、数据准备、解码器训练|
-|[petcut/evaluation/](petcut/evaluation/)|单宠与多宠评估、版本对比、交互模拟、指标和结果复核|
-|[examples/](examples/) · [tools/](tools/)|桌面客户端示例、可选的定位器重建工具|
-|[tests/](tests/)|自动化测试，包含自动选点和缓存测试|
-|[docs/](docs/)|[自动模式](docs/AUTO.md)、[桌面协议](docs/DESKTOP.md)、[边缘精修](docs/EDGE.md)、[交互接口](docs/INTERACTION.md)、[实验方案](docs/INTERACTION_EXPERIMENT.md)|
-|[mobile_sam/](mobile_sam/) · [licenses/](licenses/)|随附的 MobileSAM 源码和第三方许可证|
-|`data/` · `prepared/`|原始数据集、预处理索引与掩膜|
-|`weights/` · `runs/` · `outputs/`|基础权重、训练与评估记录、推理图片|
-|`archives/`|旧版本快照，保留各自的目录结构和说明|
+| [petcut/locator.py](petcut/locator.py) | 加载 YOLO 定位器，处理实例掩膜并选取内部提示点 |
+| [petcut/model.py](petcut/model.py) | 封装 MobileSAM，加载权重、编码图片、转换提示坐标，分别处理多个独立目标和同一目标的多点提示 |
+| [petcut/selection.py](petcut/selection.py) | `choose()` 为自动检测结果评分，`choose_interactive()` 按交互点约束挑选候选 |
+| [petcut/interaction.py](petcut/interaction.py) | `Editor` 管理每只宠物的提示点、掩膜、画笔修改和编辑历史 |
+| [petcut/edge.py](petcut/edge.py) | 可选的边缘精修，改善透明通道边界，详见[精修说明](docs/EDGE.md) |
+| [petcut/paths.py](petcut/paths.py) · [data_paths.py](petcut/data_paths.py) | 分别处理运行时权重与输出路径、数据集与预处理索引路径 |
+| [mobile_sam/](mobile_sam/) | MobileSAM 源码。[build_sam.py](mobile_sam/build_sam.py) 组装网络，[modeling/](mobile_sam/modeling/) 实现编码器、解码器和 Transformer |
+
+### 数据、训练与实验
+
+| 位置 | 仓库中包含的内容和用途 |
+|---|---|
+| [data/MultiPet/](data/MultiPet/) | 筛选后的 COCO 训练和验证标注、校验清单与 [图片下载脚本](data/MultiPet/download.py) |
+| [petcut/training/](petcut/training/) | [get_oxford.py](petcut/training/get_oxford.py) 下载 Oxford，[prepare.py](petcut/training/prepare.py) 统一两套数据的索引和掩膜，[train.py](petcut/training/train.py) 训练、验证并保存解码器 |
+| [petcut/evaluation/](petcut/evaluation/) | [eval_oxford.py](petcut/evaluation/eval_oxford.py) 和 [eval_multi.py](petcut/evaluation/eval_multi.py) 评估单宠与多宠，[eval_selection_weights.py](petcut/evaluation/eval_selection_weights.py) 比较评分权重，[eval_interactive.py](petcut/evaluation/eval_interactive.py) 模拟多轮修正 |
+| [runs/](runs/) | 两版最佳解码器、训练日志、评估表格和[交互实验报告](runs/interactive_step1/REPORT.md) |
+| [tests/](tests/) | 检查进程协议、模型、候选选择、交互操作、路径和边缘处理等行为 |
+
+### 权重怎么选
+
+| 推理配置 | 实际加载的权重 | 输出方式 |
+|---|---|---|
+| 省略 `--decoder` | `weights/mobile_sam.pt` | 原始 MobileSAM，单掩膜 |
+| `--decoder runs/main/best.pt` | 基础模型加 V1 解码器 | 微调后的单掩膜 |
+| `--decoder runs/multi/best.pt` | 基础模型加 V2 解码器 | 每个目标生成三个候选并择优 |
+
+上述权重均随仓库提供。自动模式还会加载 [weights/](weights/) 中的 `locator.ts`，它是导出的 YOLO26n-seg TorchScript 模型。原始训练图片、`prepared/` 预处理结果、续训断点 `last.pt` 和本地推理输出需要另外准备或生成。
+
+### 客户端与部署
+
+- [examples/](examples/) 包含界面预览和 [Python 客户端示例](examples/client_example.py)。接入桌面应用可先看[通信协议](docs/DESKTOP.md)、[自动模式](docs/AUTO.md)和[应用交接说明](docs/APP_HANDOFF.md)。
+- [tools/export_backend.py](tools/export_backend.py) 导出独立后端目录，[tools/rebuild_locator.py](tools/rebuild_locator.py) 用于重建定位器。第三方许可证位于 [licenses/](licenses/)。
+- [requirements-runtime.txt](requirements-runtime.txt) 用于推理，[requirements.txt](requirements.txt) 用于完整训练与评估。
 
 ## Windows 路径与应用部署
 
@@ -52,7 +92,7 @@ python auto_worker.py --image "D:\photos\cat.jpg" --refine
 
 - docs/AUTO.md 介绍自动选点、桌面进程和缓存切换。启动自动进程用 python -u auto_worker.py。
 - docs/DESKTOP.md 介绍通用通信协议与手动选点。docs/EDGE.md 介绍精细化开关。
-- 训练和评估需要第 2 节的图片和标注。训练完给命令追加 --decoder runs/multi/best.pt 即可使用三候选自动择优。旧版 runs/main/best.pt 仍按单掩膜方式推理。
+- 训练和评估需要第 2 节的图片和标注。给命令追加 `--decoder runs/multi/best.pt` 即可使用三候选自动择优。旧版 runs/main/best.pt 仍按单掩膜方式推理。
 - tools/rebuild_locator.py 支持 --source 和 --out，仅用于单独重建已附带的权重，正常运行不用执行，不用安装 Ultralytics。
 
 ## 1　Windows 环境
@@ -100,7 +140,7 @@ Oxford 按品种在 trainval 内固定种子 42 分配 3312/368，原 test 全�
 
 ## 3　模型架构
 
-MobileSAM vit_t 保留官方架构。原图为 H×W×3 RGB。K 是同一张图中一次送入解码器的独立查询数，每个查询恰好一个点。手动点击时 K=1，自动模式每批最多 4 个，超过后继续分批处理。
+下表描述 V2 训练和首次单点分割。MobileSAM vit_t 保留官方架构。原图为 H×W×3 RGB。K 是同一张图中一次送入解码器的独立查询数，每个查询恰好一个点。手动点击时 K=1，自动模式每批最多 4 个，超过后继续分批处理。
 
 |步骤|输入及输出|参数处理|
 |---|---|---|
@@ -113,7 +153,7 @@ MobileSAM vit_t 保留官方架构。原图为 H×W×3 RGB。K 是同一张图�
 
 训练时每图编码一次，每个实例从确定前景均匀抽取一个正点。每个实例的三个候选分别计算 BCEWithLogits + soft Dice，取最小值作为分割损失。三个预测得分都用对应候选的实际 IoU 做均方误差监督。两项损失等权相加，都忽略标签 255。累计至少 8 个实例或到轮末按实际实例数平均梯度再更新。
 
-手动推理时每个点独立选择预测 IoU 最高的候选，只将选中的掩膜恢复至原图尺寸。自动模式将三个候选恢复到原图尺寸后进行 YOLO 辅助评分。验证时固定点击位置，按自动选中掩膜的验证集平均 IoU 保存最佳权重。
+旧版 `click` 单击推理时，每个点独立选择预测 IoU 最高的候选，只将选中的掩膜恢复至原图尺寸。自动模式将三个候选恢复到原图尺寸后进行 YOLO 辅助评分。训练验证时固定点击位置，按 SAM 自身评分选中掩膜的验证集平均 IoU 保存最佳权重。
 
 ## 4　运行
 
@@ -171,3 +211,11 @@ python examples/client_example.py "D:\photos\cat.jpg" 120 150 --decoder runs/mul
 - [Oxford-IIIT Pet](https://www.robots.ox.ac.uk/~vgg/data/pets/) 原图及标注自行下载，按数据集说明使用。
 - [COCO 2017](https://cocodataset.org/#download) 随包附筛选后的标注与校验清单，标注来源 COCO Consortium，遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。图像许可依各图 license 字段而定。
 - 三候选版本已在 Windows/CUDA 上完成小样本训练和推理流程验证。未提供桌面 GUI。
+
+## 实验分析与组员交接
+
+每人交付可编辑的 Word 图文报告（REPORT.docx）、同版 Markdown 和一页摘要（SUMMARY.md），分别放在 `analysis/model/` 和 `analysis/interaction/`。组员先看 [任务单](docs/ANALYSIS.md)。使用 AI 协助时，再让它读取 [AI 分析指南](docs/ANALYSIS_AI.md)，其中列出了数据路径、统计口径、校验值和复核命令。A 负责训练、微调及候选选择，B 负责交互收益和退化分析。仅统计表格可直接用仓库中的 runs。查看原图或复算指标时，另取共同验证包和对应的预测包，解压到项目根目录。负责人本地的交接包放在 `dist/analysis/`，该目录不随 Git 同步。
+
+Git 保留基础模型、两版最佳解码器、训练日志和主要报告。原始图片、prepared、历史源码快照、恢复训练所需的 last.pt、逐图预测掩膜和大部分中间结果仅在本地。新克隆的仓库可直接按第 1 节安装并推理，完整训练须按第 2 节准备数据。续训需要另外取得对应断点。共同验证包仅适用于验证和离线分析。
+
+**数据划分**　runs/oxford_base 与 oxford_finetuned 是 367 张验证图的历史实验。paired_small 使用 74 张官方测试图，paired_5 为未完成的历史实验。目前 eval_oxford 脚本使用官方测试集。请分开报告各组结果，最终评估前冻结配置并说明历史测试集使用情况。
