@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from worker import Session
 from petcut.paths import ROOT, worker_output
-from petcut.interaction import EDIT_OPS
+from petcut.interaction import Candidates, EDIT_OPS
 from petcut.selection import choose
 
 
@@ -43,8 +43,8 @@ class AutoSession(Session):
                 scores = scores.cpu().numpy()
                 for i, d in enumerate(batch):
                     k = choose(masks[i], scores[i], d["coarse"]) if self.model.multimask else 0
-                    prior = low[i:i+1, k:k+1].to("cpu", copy=True) if keep_logits else None
-                    yield masks[i, k], prior
+                    options = Candidates.from_model(masks[i], low[i:i+1], k) if keep_logits else None
+                    yield masks[i, k], options
         else:
             h, w = self.rgb.shape[:2]
             r = max(1, min(h, w) // 6)
@@ -80,11 +80,11 @@ class AutoSession(Session):
         else:
             ds = self.locator.locate(self.rgb, with_masks=self.model.multimask)
         pets, ranks = [], []
-        for d, (mask, prior) in zip(ds, self._predictions(ds, keep_logits=True)):
+        for d, (mask, options) in zip(ds, self._predictions(ds, keep_logits=True)):
             x, y = d["point"]
             if not mask[y, x]:
                 continue
-            pets.append(self.editor.register(d, mask, prior))
+            pets.append(self.editor.register(d, mask, None, options=options))
             ranks.append(d["locator_area"] * d["confidence"])
         default = max(range(len(pets)), key=ranks.__getitem__, default=None)
         return dict(**info, pets=pets, default_id=default)

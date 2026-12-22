@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 from auto_worker import AutoSession
-from petcut.interaction import Point
+from petcut.interaction import Point, Candidates
 from petcut.selection import choose_interactive
 from worker import Session, ROOT
 
@@ -28,6 +28,50 @@ class EditTest(unittest.TestCase):
     def call(self, op, **kw):
         result = self.s.dispatch(dict(op=op, image_id=self.info["image_id"], **kw))
         return json.loads(json.dumps(result))
+
+    def test_candidate_history_and_point_feedback(self):
+        masks = tuple(np.packbits(np.arange(120)[None, :] < np.full((80, 1), w))
+                      for w in (30, 60, 90))
+        first = Candidates(masks, ("A", "B", "C"), 1)
+        second = Candidates(masks[::-1], ("D", "E", "F"), 2)
+        self.predict.side_effect = [first, second]
+        start = self.call("add_pet", x=12, y=24)
+        pid = start["pet_id"]
+        initial = start["pets"][-1]
+        self.assertEqual(initial["candidates"]["recommended"], 1)
+        self.assertTrue(Path(initial["candidates"]["sheet"]).is_file())
+        def choose(k):
+            return self.call("choose_candidate", pet_id=pid, candidate=k)
+        switched = choose(2)
+        brushed = self.call("brush", pet_id=pid, path=[[110, 40]], radius=3, label=1)
+        alternate = choose(0)
+        self.assertIs(self.s.editor.pets[pid].options, first)
+        with Image.open(alternate["pets"][-1]["mask"]) as mask:
+            self.assertEqual(mask.getpixel((110, 40)), 255)
+            self.assertEqual(mask.getpixel((45, 40)), 0)
+        point = self.call("add_point", pet_id=pid, x=43, y=10, label=1)
+        self.assertEqual(self.predict.call_args.args[1], "A")
+        self.assertNotEqual(initial["candidates"]["sheet"], point["pets"][-1]["candidates"]["sheet"])
+        last = choose(1)
+        for snapshot in (point, alternate, brushed, switched, start):
+            undo = self.call("undo")
+            self.assertEqual(undo["focus_pet"], pid)
+            self.assertEqual(undo["pets"], snapshot["pets"])
+        for invalid in (-1, 3, False):
+            with self.assertRaises(ValueError):
+                choose(invalid)
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            self.call("choose_candidate", pet_id=pid, candidate=0, revision=0)
+        same = choose(1)
+        self.assertEqual(same["revision"], undo["revision"])
+        self.assertTrue(same["can_redo"])
+        for snapshot in (switched, brushed, alternate, point, last):
+            self.assertEqual(self.call("redo")["pets"], snapshot["pets"])
+        self.assertEqual(self.call("reset_pet", pet_id=pid)["pets"][-1], initial)
+        self.assertEqual(self.call("undo")["pets"], last["pets"])
+        choose(0)
+        self.assertFalse(self.call("state")["can_redo"])
+        self.assertEqual(self.predict.call_count, 2)
 
     def test_history_and_isolation(self):
         original = self.call("state")

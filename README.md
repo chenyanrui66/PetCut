@@ -1,6 +1,20 @@
 # PetCut · 猫狗自动抠图与交互式分割
 
-PetCut 是一个可离线运行的 Python 抠图后端。输入一张照片，可以自动找出多只猫狗，也可以直接点击指定目标。每只宠物都能单独编辑，最终导出原图尺寸的掩膜和透明背景 PNG。仓库提供命令行入口、桌面端通信协议和客户端示例，图形界面需另行接入。
+PetCut 是一个可离线运行的 Python 抠图后端。输入一张照片，可以自动找出多只猫狗，也可以直接点击指定目标。每只宠物都能单独编辑，最终导出原图尺寸的掩膜和透明背景 PNG。仓库提供命令行入口、桌面端通信协议和客户端示例，并包含 PySide6 桌面端。
+
+## 桌面端快速启动
+
+Windows 上双击根目录的 [PetCut.cmd](PetCut.cmd) 启动微调版。移动项目时请保留完整目录，启动器按自身位置查找代码和权重。需要桌面图标时，在目标电脑上为它创建快捷方式即可。
+
+首次使用建议安装 Python 3.11。按第 1 节选择适合本机的 PyTorch，在同一环境运行 `python -m pip install -r requirements-runtime.txt -r app/requirements.txt`。启动器依次检查项目的 `.venv` 或 `venv`、已激活环境、PATH、用户已登记的 Conda 环境和 Python 启动器，不会自动安装依赖。可在 PowerShell 中运行 `.\PetCut.cmd --check` 查看选中的解释器。该检查只核对关键文件和包，实际启动时才加载模型。
+
+也可以在项目根目录运行：
+
+```powershell
+python -m app.petcut_app.main --backend auto_worker.py --decoder runs/multi/best.pt
+```
+
+省略 `--decoder runs/multi/best.pt` 使用预训练模型。省略全部参数会运行模拟后端，仅供界面测试。
 
 ## 从一张照片到透明 PNG
 
@@ -210,7 +224,7 @@ python examples/client_example.py "D:\photos\cat.jpg" 120 150 --decoder runs/mul
 - [MobileSAM](https://github.com/ChaoningZhang/MobileSAM/tree/f706ad9c4eb7f219c00d9050e46328518ffb65d2) 的 mobile_sam 包、官方权重与许可证随附，见 licenses/MobileSAM-LICENSE。权重 SHA256 为 6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f。
 - [Oxford-IIIT Pet](https://www.robots.ox.ac.uk/~vgg/data/pets/) 原图及标注自行下载，按数据集说明使用。
 - [COCO 2017](https://cocodataset.org/#download) 随包附筛选后的标注与校验清单，标注来源 COCO Consortium，遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。图像许可依各图 license 字段而定。
-- 三候选版本已在 Windows/CUDA 上完成小样本训练和推理流程验证。未提供桌面 GUI。
+- 三候选版本已在 Windows/CUDA 上完成小样本训练和推理流程验证。桌面端操作见[使用说明](app/使用说明.md)。
 
 ## 实验分析与组员交接
 

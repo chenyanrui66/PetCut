@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 
 from petcut.edge import refine
-from petcut.interaction import Editor, EDIT_OPS
+from petcut.interaction import Candidates, Editor, EDIT_OPS
 from petcut.paths import ROOT, worker_output
 from petcut.selection import choose_interactive
 
@@ -44,7 +44,7 @@ class Session:
         image.save(preview)
         self.last_click = None
         self.token, self.rgb, self.features = token, rgb, features
-        self.editor = Editor(token, rgb, self.output, self.predict_pet)
+        self.editor = Editor(token, rgb, self.output, self.predict_options)
         return dict(
             image_id=token, width=image.width, height=image.height, preview=str(preview)
         )
@@ -92,6 +92,16 @@ class Session:
         )
 
     def predict_pet(self, points, previous):
+        """Keep the single-result evaluation interface."""
+        result = self.predict_options(points, previous)
+        if not isinstance(result, Candidates):
+            return result
+        k = result.recommended
+        h, w = self.rgb.shape[:2]
+        return (np.unpackbits(result.bits[k], count=h*w).reshape(h, w).astype(bool),
+                result.priors[k])
+
+    def predict_options(self, points, previous):
         if self.model is None:
             h, w = self.rgb.shape[:2]
             image = Image.new("L", (w, h))
@@ -105,7 +115,7 @@ class Session:
         z, scores, low = self.model.decode_interactive(self.features, xy, labels, previous)
         masks = (z > 0).cpu().numpy()
         k = choose_interactive(masks, scores.cpu().numpy(), points)
-        return masks[k], low[:, k:k+1].to("cpu", copy=True)
+        return Candidates.from_model(masks, low, k)
 
     def select(self, image_id, pet_id, enhance=False):
         if self.editor is None:

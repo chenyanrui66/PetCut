@@ -70,3 +70,9 @@ python -u auto_worker.py --decoder runs/multi/best.pt
 自动初始化仍按原有规则选择掩膜。保留选中候选的低分辨率 logits，形状为 [1,1,256,256]，存放在 CPU。编辑时图像特征复用，当前宠物的点按 [1,N,2] 联合输入。`add_point.use_history=false` 可对本轮关闭先验，仍会保存本轮新 logits，连续对照实验需每次都传 false。
 
 预训练及旧单掩膜解码器沿用单输出，三候选权重对交互结果依次最小化未满足的手动点数、自动点数，最后按模型分数择优。即使所有候选都违反部分提示，仍返回结果和未满足点。当前不自动联动其他实例，不启用双路径解码。
+
+## 桌面端候选切换扩展
+
+带多候选的对象在 load 和状态快照中包含 candidates，含 sheet（横排等宽 PNG 缩略图）、count、current、recommended。两个索引从 0 开始。无候选或值为 null 时隐藏控件。缩略图为原始推理结果，不包含画笔和边缘精细化。
+
+请求 choose_candidate 携带 image_id、revision、pet_id 和整数 candidate。复用编辑快照及版本校验，切换同步采用本轮对应的二值掩膜与低分辨率 logits，保留 strokes。重复选择返回原状态。undo 和 redo 恢复对象时通过可选 focus_pet 指明受影响对象。所有历史仍按图片维护。
