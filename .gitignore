@@ -66,3 +66,14 @@ Desktop.ini
 !/runs/*/sha256.json
 !/runs/paired_small/comparison.md
 !/runs/paired_small/weights.json
+
+# Publish only the final Oxford tables, provenance and reproduction scripts.
+!/runs/oxford_final_auto/
+/runs/oxford_final_auto/*
+!/runs/oxford_final_auto/README.md
+!/runs/oxford_final_auto/summary.json
+!/runs/oxford_final_auto/results.csv
+!/runs/oxford_final_auto/low_iou.csv
+!/runs/oxford_final_auto/sha256.json
+!/runs/oxford_final_auto/run.py
+!/runs/oxford_final_auto/audit.py

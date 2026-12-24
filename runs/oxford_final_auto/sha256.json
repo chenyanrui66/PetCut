@@ -1,0 +1,8 @@
+{
+  "weights/mobile_sam.pt": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+  "weights/locator.ts": "abac31f8c22e6b5add089bf027bfc40009ea6f2bd95d2e042813b93cbea550d8",
+  "runs/multi/best.pt": "6176a742e1103d29ce5da47dc3528a3e95241a00372ddb2f5f2b125dcb52825c",
+  "data/Oxford/annotations/test.txt": "a5454003774ffe01f4f322756d3ba5495bae21cb30bb217ab285dbfa2bef245c",
+  "auto_worker.py": "417e112cd6a07bcb9772b4858f2cf376c808d391b76ebd2bf7255c254ad9dec1",
+  "petcut/selection.py": "f59c38e45d00f34cba608fe14a5610b467fa8843e6297ac5341b3de32f93c5e2"
+}

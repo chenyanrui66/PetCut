@@ -2,6 +2,20 @@
 
 PetCut 是一个可离线运行的 Python 抠图后端。输入一张照片，可以自动找出多只猫狗，也可以直接点击指定目标。每只宠物都能单独编辑，最终导出原图尺寸的掩膜和透明背景 PNG。仓库提供命令行入口、桌面端通信协议和客户端示例，并包含 PySide6 桌面端。
 
+## 最终模型的自动分割结果
+
+在 Oxford-IIIT Pet 官方测试集上，V2 自动选择默认宠物并生成掩膜。全程未使用人工修正。3,669 张照片中，7 张没有有效标注前景，另有 126 张有效图片未返回目标，按零分计入均值。
+
+| 范围 | 有效图片 | 平均 IoU | 平均 Dice | IoU ≥ 0.90 的图片数 |
+|---|---:|---:|---:|---:|
+| 全部 | 3,662 | **93.48%** | **94.72%** | **3,235（88.34%）** |
+| 猫 | 1,181 | 94.54% | 96.07% | 1,041 |
+| 犬 | 2,481 | 92.98% | 94.08% | 2,194 |
+
+部分测试图片此前用于版本对照和错误分析。早期 367 张验证图的结果及[模拟交互实验](runs/interactive_step1/TOLERANCE.md)使用不同的样本或操作条件，应分开解读。
+
+查看[逐图结果](runs/oxford_final_auto/results.csv)、[低分样本](runs/oxford_final_auto/low_iou.csv)及[复现方法](runs/oxford_final_auto/)。在仓库根目录运行 `python runs/oxford_final_auto/audit.py` 即可从像素计数复核汇总，无需下载图片或安装模型依赖。
+
 ## 桌面端快速启动
 
 Windows 上双击根目录的 [PetCut.cmd](PetCut.cmd) 启动微调版。移动项目时请保留完整目录，启动器按自身位置查找代码和权重。需要桌面图标时，在目标电脑上为它创建快捷方式即可。
@@ -64,7 +78,7 @@ python -m app.petcut_app.main --backend auto_worker.py --decoder runs/multi/best
 | [data/MultiPet/](data/MultiPet/) | 筛选后的 COCO 训练和验证标注、校验清单与 [图片下载脚本](data/MultiPet/download.py) |
 | [petcut/training/](petcut/training/) | [get_oxford.py](petcut/training/get_oxford.py) 下载 Oxford，[prepare.py](petcut/training/prepare.py) 统一两套数据的索引和掩膜，[train.py](petcut/training/train.py) 训练、验证并保存解码器 |
 | [petcut/evaluation/](petcut/evaluation/) | [eval_oxford.py](petcut/evaluation/eval_oxford.py) 和 [eval_multi.py](petcut/evaluation/eval_multi.py) 评估单宠与多宠，[eval_selection_weights.py](petcut/evaluation/eval_selection_weights.py) 比较评分权重，[eval_interactive.py](petcut/evaluation/eval_interactive.py) 模拟多轮修正 |
-| [runs/](runs/) | 两版最佳解码器、训练日志、评估表格和[交互实验报告](runs/interactive_step1/REPORT.md) |
+| [runs/](runs/) | 两版最佳解码器、训练日志、[Oxford 全量自动测试](runs/oxford_final_auto/)和[交互实验报告](runs/interactive_step1/REPORT.md) |
 | [tests/](tests/) | 检查进程协议、模型、候选选择、交互操作、路径和边缘处理等行为 |
 
 ### 权重怎么选
@@ -232,4 +246,4 @@ python examples/client_example.py "D:\photos\cat.jpg" 120 150 --decoder runs/mul
 
 Git 保留基础模型、两版最佳解码器、训练日志和主要报告。原始图片、prepared、历史源码快照、恢复训练所需的 last.pt、逐图预测掩膜和大部分中间结果仅在本地。新克隆的仓库可直接按第 1 节安装并推理，完整训练须按第 2 节准备数据。续训需要另外取得对应断点。共同验证包仅适用于验证和离线分析。
 
-**数据划分**　runs/oxford_base 与 oxford_finetuned 是 367 张验证图的历史实验。paired_small 使用 74 张官方测试图，paired_5 为未完成的历史实验。目前 eval_oxford 脚本使用官方测试集。请分开报告各组结果，最终评估前冻结配置并说明历史测试集使用情况。
+**数据划分**　`runs/oxford_base` 与 `runs/oxford_finetuned` 是 367 张验证图的历史实验。`runs/paired_small` 使用 74 张官方测试图。`runs/oxford_final_auto` 覆盖官方测试清单中的全部 3,669 张图片，按 3,662 张有效图片计算指标。

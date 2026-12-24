@@ -1,0 +1,48 @@
+{
+  "total": 3669,
+  "excluded": [
+    "Egyptian_Mau_20",
+    "japanese_chin_199",
+    "keeshond_7",
+    "Persian_259",
+    "saint_bernard_60",
+    "saint_bernard_78",
+    "wheaten_terrier_195"
+  ],
+  "all": {
+    "n": 3662,
+    "mean": 0.9348175595119425,
+    "median": 0.9970126250430176,
+    "dice": 0.947225196303885,
+    "high": 3235,
+    "low": 151,
+    "none": 126,
+    "fn_major": 9,
+    "fp_major": 16,
+    "returned_mean": 0.9681283662140083
+  },
+  "cat": {
+    "n": 1181,
+    "mean": 0.945399310756395,
+    "median": 0.9956644266204205,
+    "dice": 0.9606598434819577,
+    "high": 1041,
+    "low": 31,
+    "none": 18,
+    "fn_major": 4,
+    "fp_major": 9,
+    "returned_mean": 0.9600314583003462
+  },
+  "dog": {
+    "n": 2481,
+    "mean": 0.9297804582545066,
+    "median": 0.9974773663704908,
+    "dice": 0.9408300659865517,
+    "high": 2194,
+    "low": 120,
+    "none": 108,
+    "fn_major": 5,
+    "fp_major": 7,
+    "returned_mean": 0.9720966358741807
+  }
+}
